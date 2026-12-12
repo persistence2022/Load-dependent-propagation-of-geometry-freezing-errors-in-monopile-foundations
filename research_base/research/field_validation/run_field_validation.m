@@ -42,7 +42,7 @@ for id=piles
   end
   writetable(curves,fullfile(out,'predicted_curves.csv'));writetable(metrics,fullfile(out,'field_metrics.csv'));
   writetable(profiles,fullfile(out,'ultimate_profiles.csv'));writetable(soilprofiles,fullfile(out,'soil_profiles.csv'));
-  writetable(balances,fullfile(out,'equilibrium_audit.csv'));if ~isempty(failures),writetable(failures,fullfile(out,'failures.csv'));end
+  writetable(balances,fullfile(out,'equilibrium_residuals.csv'));if ~isempty(failures),writetable(failures,fullfile(out,'failures.csv'));end
  end
 end
 meta=struct('run',out,'mode',mode,'matlab',version,'release',version('-release'),'platform',computer,...

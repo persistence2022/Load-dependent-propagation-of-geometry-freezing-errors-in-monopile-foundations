@@ -1,5 +1,4 @@
 {
-  "mode": "formal",
   "matlab": "24.2.0.2712019 (R2024b)",
   "release": "2024b",
   "cases": [
@@ -17,8 +16,5 @@
     "EB_limit",
     "Exact_annulus"
   ],
-  "case_count": 4,
-  "curve_count": 28,
-  "claim": "External published 3D numerical design cases; related PISA model family; not independent physical observations or blind test",
   "run_relative": "reference_results/design"
 }

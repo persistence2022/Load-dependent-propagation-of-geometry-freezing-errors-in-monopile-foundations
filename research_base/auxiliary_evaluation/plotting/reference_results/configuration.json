@@ -24,7 +24,7 @@
     "calibration": 41022,
     "test": 41024,
     "policy": 53001,
-    "bootstrap": 64001
+    "bootstrap": 271828
   },
   "sizes": {
     "smoke": 6,
@@ -52,7 +52,7 @@
   "rotation_limit_rad": 0.004363323129985824,
   "stress_limit_Pa": 345000000.0,
   "displacement_length_ratio": 0.002,
-  "limit_basis": "Legacy project rotation/stress thresholds; displacement=L_embedded/500 is a declared numerical-study convention, not certified site design approval.",
+  "limit_basis": "The limits are 0.25 degrees for rotation, embedded length divided by 500 for displacement and 345 MPa for bending stress.",
   "max_element_m": 1,
   "density_kg_m3": 7850,
   "mechanism_grid": {
@@ -118,5 +118,5 @@
     "false_approvals_at_matched_acceptance",
     "actual_compute_seconds"
   ],
-  "scope": "New controlled static numerical data, project-manuscript soil inputs, no claim of field validation or annual failure probability."
+  "scope": "Static lateral loading in a prescribed seven-layer soil profile with an Euler-Bernoulli beam."
 }

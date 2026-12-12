@@ -1,6 +1,6 @@
 function report=run_supplement(mode)
 if nargin==0,mode='checks';end
-mode=validatestring(mode,{'checks','smoke','audit','figures','formal','generate_auxiliary'});
+mode=validatestring(mode,{'checks','smoke','audit','figures','finite_update','formal','generate_auxiliary'});
 root=fileparts(mfilename('fullpath'));oldPath=path;oldDirectory=pwd;
 restore=onCleanup(@()restoreSession(oldPath,oldDirectory));
 base=fullfile(root,'research_base');research=fullfile(base,'research');
@@ -23,6 +23,15 @@ try
             plot_auxiliary_results(fullfile(plots,'reference_results'));
             plot_evaluation_results(fullfile(plots,'reference_diagnostics'));
             addpath(fullfile(base,'mesh_verification','code'),'-begin');plot_freezing_mesh_review;
+            plot_finite_update(fullfile(research,'reference_results','finite_update'),out);
+            plot_matched_channels(fullfile(research,'reference_results','finite_update'),out);
+        case 'finite_update'
+            z=integrate_soil_update(out,false);
+            s=compare_nominal_channels(out);assert(height(s)==height(z));
+            r=check_finite_update(out,z);
+            plot_matched_channels(out,out);
+            plot_finite_update(out,out);
+            report.execution=struct('comparisons',height(z),'max_relative_closure',max(z.relative_closure),'max_mesh_change_pp',max(abs(r.missed_change_pp)),'max_integration_change_pp',max(r.max_share_change_pp));
         case 'formal'
             report.execution=run_research('all');
         case 'generate_auxiliary'

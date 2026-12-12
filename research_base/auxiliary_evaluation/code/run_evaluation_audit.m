@@ -16,6 +16,7 @@ before=cellfun(@stage.hash_file,files,'UniformOutput',false);
 F=load(files{1});P=load(files{2});A=load(files{3});M=load(files{4});d=F.data;pd=P.data;
 c=jsondecode(fileread(files{7}));cost=jsondecode(fileread(files{8}));
 
+assert(c.seeds.bootstrap==A.cfg.bootstrap_seed && A.cfg.bootstrap_replicates==500,'Prediction:BootstrapConfiguration','Bootstrap specification and saved predictions differ.');
 c.policy.methods=reshape(c.policy.methods,1,[]);
 c.policy.budget_reference_equivalents=reshape(c.policy.budget_reference_equivalents,1,[]);
 T=readtable(files{5},'TextType','string');Q=readtable(files{6},'TextType','string');
@@ -23,7 +24,7 @@ checks={};details=struct;tr=string(d.split)=="dev";ca=string(d.split)=="cal";te=
 check('Partition sizes',isequal([sum(tr),sum(ca),sum(te)],[80 60 120]),'One row per geometry and max over two prescribed load cases');
 check('Unique physical geometry keys',height(unique(array2table(d.X),'rows'))==260,'Full D t L key is unique');
 check('Group partitions disjoint',isempty(intersect(d.group(tr),d.group(ca)))&&isempty(intersect(d.group(tr),d.group(te)))&&isempty(intersect(d.group(ca),d.group(te))),'Group identity checked before model fits');
-check('Policy geometries separate',isempty(intersect(d.X,pd.X,'rows')),'The separate finite policy pool does not duplicate H2 design coordinates');
+check('Policy geometries separate',isempty(intersect(d.X,pd.X,'rows')),'The separate finite policy pool does not duplicate prediction-study coordinates');
 check('No failed response omitted',all(isfinite(d.low),'all')&&all(isfinite(d.reference),'all')&&all(strlength(string(d.failures))==0,'all'),'No nonfinite or failed labels in the formal evaluation');
 check('Utilization and target mapping',max(abs(d.low-squeeze(d.utilization_all(:,1,:))),[],'all')<1e-14&&max(abs(d.reference-squeeze(d.utilization_all(:,4,:))),[],'all')<1e-14,'Low is frozen linear and reference is updated nonlinear');
 check('Response normalization',max(abs(d.utilization_all-d.responses./reshape(d.limits,260,1,3)),[],'all')<1e-14,'Constraint limits applied before response comparison');
@@ -49,7 +50,7 @@ for k=1:3
 end
 check('Independent fold-local CV reconstruction',max(cvdiff)<1e-7,'Independent matrix solve with train-fold means and scales matches saved CV objectives');details.CV_max_absolute_difference=cvdiff;
 ec=A.cfg;run_evaluation(d,fullfile(out,'h2_replay'),ec);B=load(fullfile(out,'h2_replay','frozen_predictions.mat'));
-check('Frozen H2 prediction replay',max(abs(B.means-A.means),[],'all')<1e-11&&max(abs(B.upper-A.upper),[],'all')<1e-10,'Unchanged frozen source code and original observations');
+check('Frozen prediction replay',max(abs(B.means-A.means),[],'all')<1e-11&&max(abs(B.upper-A.upper),[],'all')<1e-10,'Predictions from the grouped development data match the saved arrays');
 e=d;e.reference(te,:)=e.reference(te,:)+10;run_evaluation(e,fullfile(out,'h2_test_label_poison'),ec);C=load(fullfile(out,'h2_test_label_poison','frozen_predictions.mat'));
 check('Test response isolation',isequal(B.means,C.means)&&isequal(B.scales,C.scales)&&isequal(B.q,C.q),'Large deterministic change to every test reference leaves fits and calibrated predictions identical');
 e=d;e.reference(ca,:)=e.reference(ca,:)+7;run_evaluation(e,fullfile(out,'h2_calibration_label_poison'),ec);C=load(fullfile(out,'h2_calibration_label_poison','frozen_predictions.mat'));
@@ -64,8 +65,8 @@ check('Paired group bootstrap replay',max(abs(old{:,3:end}-new{:,3:end}),[],'all
 check('Additive mean null control',max(abs(A.means(:,:,3)-A.means(:,:,4)),[],'all')<1e-10,'Same selected kernel and training coordinates make the two predictive means algebraically equal');
 c.policy.relative_cost=cost.relative_cost(:)';c.policy.reference_solve_seconds=cost.cost_seconds(2);
 run_budget_study(pd,c,fullfile(out,'h3_replay'));RT=readtable(fullfile(out,'h3_replay','policy_results.csv'),'TextType','string');RQ=readtable(fullfile(out,'h3_replay','query_ledger.csv'),'TextType','string');
-check('H3 policy selections replay',isequal(T.selected_geometry,RT.selected_geometry)&&max(abs(T.mass_kg-RT.mass_kg))<1e-7,'All 120 strategy runs reproduce selections on the same finite pool');
-check('H3 query ledger replay',isequal(Q(:,1:6),RQ(:,1:6)),'Query sequence and charges reproduced excluding wall timing');
+check('Policy selections replay',isequal(T.selected_geometry,RT.selected_geometry)&&max(abs(T.mass_kg-RT.mass_kg))<1e-7,'All 120 strategy runs reproduce selections on the same finite pool');
+check('Query ledger replay',isequal(Q(:,1:6),RQ(:,1:6)),'Query sequence and charges reproduced excluding wall timing');
 check('Development cost source',max(abs([median(d.elapsed(tr,1)),median(d.elapsed(tr,4))]-cost.cost_seconds(:)'))<1e-14,'Cost ratio is independent development timing rather than policy lookup timing');
 ledgerOK=true;extraL=0;finalKnown=0;
 for k=1:height(T)
@@ -79,7 +80,7 @@ for k=1:height(T)
  end
  finalKnown=finalKnown+knownR(z.selected_geometry);
 end
-check('H3 budgets pairing and logical final fees',ledgerOK,'Initialization and required low prequeries charged and all action budgets respected');
+check('Budgets pairing and logical final fees',ledgerOK,'Initialization and required low prequeries charged and all action budgets respected');
 details.H3_immediate_low_before_reference=extraL;details.H3_final_reference_already_queried=finalKnown;
 
 cc=c;cc.policy.repetitions=1;cc.policy.budget_reference_equivalents=16;cc.policy.methods={'DecisionAdaptive'};

@@ -41,7 +41,7 @@ for id=cases
    fprintf('FAILED %s %s %s\n',id,S.id,ME.message);
   end
   writetable(curves,fullfile(out,'predicted_curves.csv'));writetable(metrics,fullfile(out,'curve_metrics.csv'));writetable(inputs,fullfile(out,'parameter_scenarios.csv'));
-  writetable(profiles,fullfile(out,'ultimate_profiles.csv'));writetable(soils,fullfile(out,'soil_profiles.csv'));writetable(balances,fullfile(out,'equilibrium_audit.csv'));
+  writetable(profiles,fullfile(out,'ultimate_profiles.csv'));writetable(soils,fullfile(out,'soil_profiles.csv'));writetable(balances,fullfile(out,'equilibrium_residuals.csv'));
   if ~isempty(failures),writetable(failures,fullfile(out,'failures.csv'));end
  end
 end
