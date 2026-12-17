@@ -1,6 +1,6 @@
 function report=run_supplement(mode)
 if nargin==0,mode='checks';end
-mode=validatestring(mode,{'checks','smoke','audit','figures','finite_update','formal','generate_auxiliary'});
+mode=validatestring(mode,{'checks','smoke','audit','figures','response','finite_update','formal','generate_auxiliary'});
 root=fileparts(mfilename('fullpath'));oldPath=path;oldDirectory=pwd;
 restore=onCleanup(@()restoreSession(oldPath,oldDirectory));
 base=fullfile(root,'research_base');research=fullfile(base,'research');
@@ -25,6 +25,12 @@ try
             addpath(fullfile(base,'mesh_verification','code'),'-begin');plot_freezing_mesh_review;
             plot_finite_update(fullfile(research,'reference_results','finite_update'),out);
             plot_matched_channels(fullfile(research,'reference_results','finite_update'),out);
+            plot_response_factors(fullfile(research,'reference_results','response'),out);
+        case 'response'
+            [z,s,t]=factor_response(out,'branch');
+            m=factor_response(out,'crossed');
+            plot_response_factors(out,out);
+            report.execution=struct('comparisons',height(z),'matched_controls',height(m),'max_matched_control_error',max(m.relative_control_error),'max_continuation_change',max(m.continuation_change),'sampled_tangents',height(s),'max_control_error',max(z.relative_control_error),'max_product_error',max(z.relative_product_error),'max_chord_error',max(t.relative_error(t.intervals==64)));
         case 'finite_update'
             z=integrate_soil_update(out,false);
             s=compare_nominal_channels(out);assert(height(s)==height(z));

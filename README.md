@@ -1,6 +1,6 @@
 # Why fixing soil-reaction geometry understates displacement reductions in wider offshore monopiles
 
-MATLAB source code and numerical data for the equilibrium, finite diameter, design benchmark, field comparison and auxiliary prediction analyses.
+MATLAB source code and numerical data for the equilibrium, diameter changes, matched force and displacement, design benchmarks, field comparisons and auxiliary prediction.
 
 Start MATLAB in a writable copy of this directory and execute `run_supplement('checks')`. See [RUN_GUIDE.md](RUN_GUIDE.md) for the analysis commands and output locations. [DATA_SOURCES.csv](DATA_SOURCES.csv) distinguishes digitized published curves, interpreted soil inputs, numerical reference results and generated auxiliary data.
 

@@ -411,6 +411,15 @@ switch id
             for j=1:2:5,v(j).Color=p.violet;v(j+1).Color=K;v(j+1).MarkerFaceColor=K;v(j+1).MarkerSize=5.5;end
             key(a,v(1:2),{'Individual start','Mean'},ne,2,13);
         end
+    case 39
+        if k<=2
+            v(1).Color=p.rule;v(1).LineWidth=1.1;
+            apply_series(v(2:3),[B;O],{'o','s'},{'-','--'});
+            key(a,v([2 3 1]),{'Updated','Frozen','Matched load'},top,3,18);
+        else
+            apply_series(v,p.cases(2:4,:));
+            key(a,v,p.c_names(2:4),top,3,12);
+        end
     case 38
         apply_series(v,p.cases);a.YLim=[0 140];a.YTick=0:20:100;
         key(a,v,{'{\it p}','{\it m}','{\it H}_{B}','{\it M}_{B}'},top,4,15);
